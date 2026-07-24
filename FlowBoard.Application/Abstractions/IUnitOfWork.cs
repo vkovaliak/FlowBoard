@@ -14,6 +14,7 @@ public interface IUnitOfWork : IDisposable
     ICardLabelRepository CardLabelRepository { get; }
     IChecklistItemRepository ChecklistItemRepository { get; }
     ICardAttachmentRepository CardAttachmentRepository { get; }
+    INotificationRepository NotificationRepository { get; }
     
     void Commit();
     void Rollback();

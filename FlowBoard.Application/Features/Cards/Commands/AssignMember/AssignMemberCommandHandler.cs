@@ -75,6 +75,24 @@ public class AssignMemberCommandHandler
 
             await uow.ActivityRepository.CreateAsync(activity);
 
+            if (command.UserId != currentUserId)
+            {
+                var notification = new Notification
+                {
+                    Id = Guid.NewGuid(),
+                    Type = NotificationType.AssignedToCard,
+                    BoardId = command.BoardId,
+                    CardId = command.CardId,
+                    Message = $"{user.UserName} assigned you to a card",
+                    TriggeredBy = currentUserId,
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                await uow.NotificationRepository.CreateWithRecipientsAsync(
+                    notification,
+                    new[] { command.UserId });
+            }
+
             uow.Commit();
             return Result.Ok(true);
         }

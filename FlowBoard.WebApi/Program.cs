@@ -13,6 +13,7 @@ using FlowBoard.Domain.Constants;
 using System.Text.Json.Serialization;
 using Hangfire;
 using FlowBoard.Application.Abstractions;
+using Microsoft.AspNetCore.SignalR;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +35,9 @@ builder.Services.AddInfrastructure();
 builder.Services.AddPersistence();
 
 builder.Services.AddSignalR();
+
+builder.Services.AddSingleton<IUserIdProvider, SubUserIdProvider>();
+
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(
         new JsonStringEnumConverter()));;
@@ -73,6 +77,22 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = jwtOptions!.Audience,
         IssuerSigningKey = new SymmetricSecurityKey(
             Encoding.UTF8.GetBytes(jwtOptions!.SecretKey))
+    };
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            var accessToken = context.Request.Query["access_token"];
+            var path = context.HttpContext.Request.Path;
+
+            if (!string.IsNullOrEmpty(accessToken) &&
+                path.StartsWithSegments("/hubs"))
+            {
+                context.Token = accessToken;
+            }
+
+            return Task.CompletedTask;
+        }
     };
 });
 
@@ -134,5 +154,7 @@ RecurringJob.AddOrUpdate<IArchiveJob>(
 
 app.MapHub<BoardHub>(HubRoutes.Boards);
 app.MapHub<CommentHub>(HubRoutes.Comments);
+app.MapHub<NotificationHub>(HubRoutes.Notifications);
+
 app.MapControllers();
 app.Run();

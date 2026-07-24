@@ -48,6 +48,10 @@ public class UnitOfWork : IUnitOfWork
     private IListRepository? _lists;
     public IListRepository ListRepository
         => _lists ??= new ListRepository(_connection, _transaction);
+    
+    private INotificationRepository? _notifications;
+    public INotificationRepository NotificationRepository
+        => _notifications ??= new NotificationRepository(_connection, _transaction);
 
     private IUserRepository? _users;
     public IUserRepository UserRepository 

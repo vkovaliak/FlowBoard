@@ -28,11 +28,16 @@ public class CardsController : ControllerBase
 {
     private readonly IMediator _mediator;
     private readonly IHubContext<BoardHub> _hubContext;
+    private readonly IHubContext<NotificationHub> _notificationHub;
 
-    public CardsController(IMediator mediator, IHubContext<BoardHub> hubContext)
+    public CardsController(
+        IMediator mediator, 
+        IHubContext<BoardHub> hubContext,  
+        IHubContext<NotificationHub> notificationHub)
     {
         _mediator = mediator;
         _hubContext = hubContext;
+        _notificationHub = notificationHub;
     }
 
     [HttpPost("cards")]
@@ -142,6 +147,10 @@ public class CardsController : ControllerBase
 
         await _hubContext.Clients.Group(boardId.ToString())
             .SendAsync(HubMethods.BoardUpdated, boardId);
+        
+        await _notificationHub.Clients
+            .User(command.UserId.ToString())
+            .SendAsync(HubMethods.NotificationReceived);
 
         return Ok(result.Value);
     }

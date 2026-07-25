@@ -60,7 +60,7 @@ public class UploadCardAttachmentCommandHandler : IRequestHandler<UploadCardAtta
                 CardId = request.CardId, 
                 BoardId = request.BoardId,
                 UserId = currentUserId,
-                ActionType = ActivityAction.CommentAttachmentsAdded,
+                ActionType = ActivityAction.CardAttachmentsAdded,
                 Description = $"Attachment '{request.FileName}' added to card by {user.UserName}",
                 CreatedAt = DateTime.UtcNow
             };

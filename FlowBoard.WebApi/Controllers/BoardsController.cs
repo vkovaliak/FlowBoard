@@ -29,13 +29,16 @@ public class BoardsController : ControllerBase
 {
     private readonly IMediator _mediator;
     private readonly IHubContext<BoardHub> _hubContext;
+    private readonly IHubContext<NotificationHub> _notificationHub;
 
     public BoardsController(
         IMediator mediator, 
-        IHubContext<BoardHub> hubContext)
+        IHubContext<BoardHub> hubContext,
+        IHubContext<NotificationHub> notificationHub)
     {
         _mediator = mediator;
         _hubContext = hubContext;
+        _notificationHub = notificationHub;
     }
 
     [HttpPost]
@@ -144,6 +147,10 @@ public class BoardsController : ControllerBase
         await _hubContext.Clients.Group(boardId.ToString())
             .SendAsync(HubMethods.BoardUpdated, boardId);
         
+        await _notificationHub.Clients
+            .User(result.Value.ToString())
+            .SendAsync(HubMethods.NotificationReceived);
+        
         return Ok(result.Value);
     }
 
@@ -161,6 +168,10 @@ public class BoardsController : ControllerBase
 
         await _hubContext.Clients.Group(boardId.ToString())
             .SendAsync(HubMethods.BoardUpdated, boardId);
+        
+        await _notificationHub.Clients
+            .User(userId.ToString())
+            .SendAsync(HubMethods.NotificationReceived);
 
         return Ok(result.Value);
     }
@@ -239,6 +250,10 @@ public class BoardsController : ControllerBase
 
         await _hubContext.Clients.Group(boardId.ToString())
             .SendAsync(HubMethods.BoardUpdated, boardId);
+        
+        await _notificationHub.Clients
+            .User(command.NewOwnerId.ToString())
+            .SendAsync(HubMethods.NotificationReceived);
 
         return Ok(result.Value);
     }
@@ -259,6 +274,10 @@ public class BoardsController : ControllerBase
 
         await _hubContext.Clients.Group(boardId.ToString())
             .SendAsync(HubMethods.BoardUpdated, boardId);
+        
+        await _notificationHub.Clients
+            .User(userId.ToString())
+            .SendAsync(HubMethods.NotificationReceived);
 
         return Ok(result.Value);
     }

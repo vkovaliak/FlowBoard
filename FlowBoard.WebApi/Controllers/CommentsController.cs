@@ -18,12 +18,16 @@ public class CommentConroller : ControllerBase
 {
     private readonly IMediator _mediator;
     private readonly IHubContext<CommentHub> _hubContext;
+    private readonly IHubContext<NotificationHub> _notificationHub;
 
     public CommentConroller(
-        IMediator mediator, IHubContext<CommentHub> hubContext)
+        IMediator mediator, 
+        IHubContext<CommentHub> hubContext,
+        IHubContext<NotificationHub> notificationHub)
     {
         _mediator = mediator;
         _hubContext = hubContext;
+        _notificationHub = notificationHub;
     }
 
     [HttpPost]
@@ -40,6 +44,13 @@ public class CommentConroller : ControllerBase
 
         await _hubContext.Clients.Group(cardId.ToString())
             .SendAsync(HubMethods.CommentUpdated, result.Value);
+        
+        if (result.Value.NotifyUserId.HasValue)
+        {
+            await _notificationHub.Clients
+                .User(result.Value.NotifyUserId.Value.ToString())
+                .SendAsync(HubMethods.NotificationReceived);
+        }
 
         return Ok(result.Value);
     }

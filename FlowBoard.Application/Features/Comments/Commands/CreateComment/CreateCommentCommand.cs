@@ -1,3 +1,4 @@
+using FlowBoard.Domain.DTOs.Comments;
 using FluentResults;
 using MediatR;
 
@@ -7,4 +8,4 @@ public record CreateCommentCommand(
     Guid BoardId,
     Guid CardId, 
     string Message) 
-    : IRequest<Result<Guid>>;
+    : IRequest<Result<CreateCommentResult>>;

@@ -1,6 +1,7 @@
 using FlowBoard.Application.Abstractions;
 using FlowBoard.Domain.Authorization;
 using FlowBoard.Domain.Constants;
+using FlowBoard.Domain.Entities;
 using FlowBoard.Domain.Enums;
 using FluentResults;
 using MediatR;
@@ -79,6 +80,21 @@ public class ChangeMemberRoleCommandHandler
             {
                 return Result.Fail("Failed to update the member role.");
             }
+
+            var notification = new Notification
+            {
+                Id = Guid.NewGuid(),
+                Type = NotificationType.RoleChanged,
+                BoardId = board.Id,
+                CardId = null,
+                Message = $"Your role in board \"{board.Name}\" was changed to {request.NewRole}",
+                TriggeredBy = currentUserId,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            await uow.NotificationRepository.CreateWithRecipientsAsync(
+                notification,
+                new[] { request.UserId });
 
             uow.Commit();
             return Result.Ok(true);

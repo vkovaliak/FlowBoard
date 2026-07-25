@@ -91,7 +91,7 @@ public class AttachmentController : ControllerBase
         Guid boardId, Guid cardId, Guid attachmentId)
     {
         var command = new DeleteCardAttachmentCommand(
-            boardId, attachmentId);
+            boardId, cardId, attachmentId);
         var result = await _mediator.Send(command);
 
         if (result.IsFailed)

@@ -1,6 +1,7 @@
 using FlowBoard.Application.Abstractions;
 using FlowBoard.Domain.Authorization;
 using FlowBoard.Domain.Constants;
+using FlowBoard.Domain.Entities;
 using FlowBoard.Domain.Enums;
 using FluentResults;
 using MediatR;
@@ -60,6 +61,21 @@ public class TransferOwnershipCommandHandler
 
             await uow.BoardRepository.TransferOwnershipAsync(
                 board.Id, currentUserId, request.NewOwnerId);
+            
+            var notification = new Notification
+            {
+                Id = Guid.NewGuid(),
+                Type = NotificationType.RoleChanged,
+                BoardId = board.Id,
+                CardId = null,
+                Message = $"You are now the owner of board \"{board.Name}\"",
+                TriggeredBy = currentUserId,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            await uow.NotificationRepository.CreateWithRecipientsAsync(
+                notification,
+                new[] { request.NewOwnerId });
 
             uow.Commit();
             return Result.Ok(true);

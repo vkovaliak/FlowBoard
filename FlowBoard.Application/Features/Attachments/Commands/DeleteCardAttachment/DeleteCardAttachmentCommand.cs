@@ -5,5 +5,6 @@ namespace FlowBoard.Application.Features.Attachments.Commands.DeleteCardAttachme
 
 public record DeleteCardAttachmentCommand(
     Guid BoardId,
+    Guid CardId,
     Guid AttachmentId) 
     : IRequest<Result<bool>>;

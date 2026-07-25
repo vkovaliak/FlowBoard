@@ -1,12 +1,14 @@
 using FlowBoard.Application.Abstractions;
 using FlowBoard.Domain.Authorization;
 using FlowBoard.Domain.Constants;
+using FlowBoard.Domain.Entities;
+using FlowBoard.Domain.Enums;
 using FluentResults;
 using MediatR;
 
 namespace FlowBoard.Application.Features.Boards.Commands.InviteMember;
 
-public class InviteMemberCommandHandler : IRequestHandler<InviteMemberCommand, Result<bool>>
+public class InviteMemberCommandHandler : IRequestHandler<InviteMemberCommand, Result<Guid>>
 {
     private readonly IUnitOfWorkFactory _uowFactory;
     private readonly ICurrentUserService _currentUserService;
@@ -18,7 +20,7 @@ public class InviteMemberCommandHandler : IRequestHandler<InviteMemberCommand, R
         _currentUserService = currentUserService;
     }
 
-    public async Task<Result<bool>> Handle(
+    public async Task<Result<Guid>> Handle(
         InviteMemberCommand request, CancellationToken cancellationToken)
     {
         var currentUserId = _currentUserService.GetId();
@@ -80,9 +82,24 @@ public class InviteMemberCommandHandler : IRequestHandler<InviteMemberCommand, R
 
             await uow.BoardRepository.AddMemberAsync(
                 board.Id, userToInvite.Id, request.Role);
+            
+            var notification = new Notification
+            {
+                Id = Guid.NewGuid(),
+                Type = NotificationType.InvitedToBoard,
+                BoardId = board.Id,
+                CardId = null,
+                Message = $"You were invited to board \"{board.Name}\"",
+                TriggeredBy = currentUserId,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            await uow.NotificationRepository.CreateWithRecipientsAsync(
+                notification,
+                new[] { userToInvite.Id });
 
             uow.Commit();
-            return Result.Ok(true);
+            return Result.Ok(userToInvite.Id);
         }
         catch
         {

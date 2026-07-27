@@ -8,4 +8,4 @@ public record InviteMemberCommand(
     Guid BoardId, 
     string Email,
     BoardRole Role) 
-    : IRequest<Result<bool>>;
+    : IRequest<Result<Guid>>;

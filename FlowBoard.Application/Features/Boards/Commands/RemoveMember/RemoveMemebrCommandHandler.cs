@@ -1,6 +1,7 @@
 using FlowBoard.Application.Abstractions;
 using FlowBoard.Domain.Authorization;
 using FlowBoard.Domain.Constants;
+using FlowBoard.Domain.Entities;
 using FlowBoard.Domain.Enums;
 using FluentResults;
 using MediatR;
@@ -77,6 +78,21 @@ public class RemoveMemberCommandHandler
             {
                 return Result.Fail("Failed to remove the member.");
             }
+
+            var notification = new Notification
+            {
+                Id = Guid.NewGuid(),
+                Type = NotificationType.RemovedFromBoard,
+                BoardId = board.Id,
+                CardId = null,
+                Message = $"You were removed from board \"{board.Name}\"",
+                TriggeredBy = currentUserId,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            await uow.NotificationRepository.CreateWithRecipientsAsync(
+                notification,
+                new[] { request.UserId });
 
             uow.Commit();
             return Result.Ok(true);

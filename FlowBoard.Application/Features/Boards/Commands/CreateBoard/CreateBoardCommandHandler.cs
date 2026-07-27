@@ -62,18 +62,23 @@ public class CreateBoardCommandHandler : IRequestHandler<CreateBoardCommand, Res
             await uow.BoardRepository.AddMemberAsync(
                 board.Id, currentUserId, BoardRole.Owner);
 
-            for (int i = 0; i < BoardConstants.DefaultColumnNames.Length; i++)
+            var columns = BoardConstants.Templates.TryGetValue(
+                command.Template, out var templateColumns)
+                ? templateColumns
+                : BoardConstants.Templates[BoardTemplate.Kanban];
+
+            for (int i = 0; i < columns.Length; i++)
             {
-                var defaultList = new ListEntity
+                var list = new ListEntity
                 {
                     Id = Guid.NewGuid(),
                     BoardId = board.Id,
-                    Name = BoardConstants.DefaultColumnNames[i],
+                    Name = columns[i],
                     Position = i,
                     CreatedBy = currentUserId
                 };
 
-                await uow.ListRepository.CreateAsync(defaultList);
+                await uow.ListRepository.CreateAsync(list);
             }
 
             uow.Commit();

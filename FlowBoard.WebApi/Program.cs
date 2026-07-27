@@ -37,6 +37,7 @@ builder.Services.AddPersistence();
 builder.Services.AddSignalR();
 
 builder.Services.AddSingleton<IUserIdProvider, SubUserIdProvider>();
+builder.Services.AddSingleton<BoardConnectionTracker>();
 
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(

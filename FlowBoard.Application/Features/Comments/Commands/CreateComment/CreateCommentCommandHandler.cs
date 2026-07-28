@@ -41,31 +41,36 @@ public class CreateCommentCommandHandler : IRequestHandler<CreateCommentCommand,
             
             await uow.CommentRepository.CreateAsync(comment);
 
-            if (card.CreatedBy != currentUserId)
+            Guid? notifyUserId = null;
+
+            if (request.MentionedUserId.HasValue
+                && request.MentionedUserId.Value != currentUserId)
             {
                 var user = await uow.UserRepository.GetByIdAsync(currentUserId);
 
-                var notification = new Notification
+                var mentionNotification = new Notification
                 {
                     Id = Guid.NewGuid(),
-                    Type = NotificationType.CommentOnYourCard,
+                    Type = NotificationType.MentionedInComment,
                     BoardId = request.BoardId,
                     CardId = request.CardId,
-                    Message = $"{user?.UserName} commented on your card \"{card.Name}\"",
+                    Message = $"{user?.UserName} mentioned you in \"{card.Name}\"",
                     TriggeredBy = currentUserId,
                     CreatedAt = DateTime.UtcNow
                 };
 
                 await uow.NotificationRepository.CreateWithRecipientsAsync(
-                    notification,
-                    new[] { card.CreatedBy });
+                    mentionNotification,
+                    new[] { request.MentionedUserId.Value });
+
+                notifyUserId = request.MentionedUserId.Value;
             }
 
             uow.Commit();
 
             return Result.Ok(new CreateCommentResult(
                 comment.Id,
-                card.CreatedBy != currentUserId ? card.CreatedBy : null));
+                notifyUserId));
         }
         catch
         {

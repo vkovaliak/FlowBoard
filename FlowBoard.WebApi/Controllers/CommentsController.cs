@@ -31,7 +31,8 @@ public class CommentConroller : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateAsync(Guid boardId, Guid cardId, CreateCommentCommand command)
+    public async Task<IActionResult> CreateAsync(
+        Guid boardId, Guid cardId, CreateCommentCommand command)
     {
         var updatedCommand = command with { BoardId = boardId, CardId = cardId };
         
@@ -43,7 +44,7 @@ public class CommentConroller : ControllerBase
         }
 
         await _hubContext.Clients.Group(cardId.ToString())
-            .SendAsync(HubMethods.CommentUpdated, result.Value);
+            .SendAsync(HubMethods.CommentUpdated, result.Value.CommentId);
         
         if (result.Value.NotifyUserId.HasValue)
         {

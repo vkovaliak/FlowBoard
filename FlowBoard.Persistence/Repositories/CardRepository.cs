@@ -259,4 +259,64 @@ public class CardRepository : BaseRepository<Card, Guid>, ICardRepository
             },
             _transaction);
     }
+
+    public async Task MarkReminderSentAsync(IEnumerable<Guid> cardIds)
+    {
+        const string sql = """
+            UPDATE Cards
+            SET DueReminderSentAt = @Now
+            WHERE Id IN @CardIds;
+            """;
+
+        await _connection.ExecuteAsync(sql,
+            new { 
+                Now = DateTime.UtcNow, 
+                CardIds = cardIds.ToList() },
+            _transaction);
+    }
+
+    public async Task<IEnumerable<DueCardReminderDto>> GetCardsDueTomorrowAsync()
+    {
+        const string sql = """
+            SELECT
+                c.Id AS CardId,
+                li.BoardId AS BoardId,
+                c.Name AS CardName,
+                ca.UserId AS AssigneeUserId
+            FROM Cards c
+            JOIN Lists li ON li.Id = c.ListId
+            JOIN CardAssignees ca ON ca.CardId = c.Id
+            WHERE c.DueDate >= @TomorrowStart
+            AND c.DueDate <  @TomorrowEnd
+            AND c.IsCompleted = 0
+            AND c.DueReminderSentAt IS NULL;
+            """;
+
+        var tomorrowStart = DateTime.UtcNow.Date.AddDays(1);
+        var tomorrowEnd = tomorrowStart.AddDays(1);
+
+        var rows = await _connection.QueryAsync<(
+            Guid CardId, Guid BoardId, string CardName, Guid AssigneeUserId)>(
+            sql,
+            new 
+            { 
+                TomorrowStart = tomorrowStart, 
+                TomorrowEnd = tomorrowEnd 
+            },
+            _transaction);
+
+        var result = rows
+            .GroupBy(r => new { r.CardId, r.BoardId, r.CardName })
+            .Select(g => new DueCardReminderDto
+            {
+                CardId = g.Key.CardId,
+                BoardId = g.Key.BoardId,
+                CardName = g.Key.CardName,
+                AssigneeUserIds = g.Select(
+                    r => r.AssigneeUserId).ToList()
+            })
+            .ToList();
+
+        return result;
+    }
 }

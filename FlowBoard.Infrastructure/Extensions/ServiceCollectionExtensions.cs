@@ -20,6 +20,7 @@ public static class ServiceCollectionExtensions
     {
         services.AddScoped<IArchiveJob, ArchiveJob>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
+        services.AddScoped<IDueDateReminderJob, DueDateReminderJob>();
         services.AddScoped<IChatService, SemanticKernelChatService>();
         services.AddScoped<IExternalAuthService, ExternalAuthService>();
         services.AddScoped<IFileStorageService, AzureBlobStorageService>();

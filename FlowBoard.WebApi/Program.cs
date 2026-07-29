@@ -14,6 +14,7 @@ using System.Text.Json.Serialization;
 using Hangfire;
 using FlowBoard.Application.Abstractions;
 using Microsoft.AspNetCore.SignalR;
+using FlowBoard.WebApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,6 +36,8 @@ builder.Services.AddInfrastructure();
 builder.Services.AddPersistence();
 
 builder.Services.AddSignalR();
+
+builder.Services.AddScoped<INotificationPublisher, SignalRNotificationPublisher>();
 
 builder.Services.AddSingleton<IUserIdProvider, SubUserIdProvider>();
 builder.Services.AddSingleton<BoardConnectionTracker>();
@@ -152,6 +155,11 @@ RecurringJob.AddOrUpdate<IArchiveJob>(
     HangfireConstants.ArchiveBoardsJobId,
     job => job.ProcessArchivedBoardsAsync(),
     HangfireConstants.ArchiveBoardsJobCron);
+
+RecurringJob.AddOrUpdate<IDueDateReminderJob>(
+    HangfireConstants.DueDateReminderJobId,
+    job => job.SendDueDateRemindersAsync(),
+    HangfireConstants.DueDateReminderJobCron);
 
 app.MapHub<BoardHub>(HubRoutes.Boards);
 app.MapHub<CommentHub>(HubRoutes.Comments);

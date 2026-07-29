@@ -28,4 +28,6 @@ public class Card : BaseEntity<Guid>
     public DateTime? UpdatedAt { get; set; }
     
     public Guid? UpdatedBy { get; set; }
+
+    public DateTime? DueReminderSentAt { get; set; }
 }

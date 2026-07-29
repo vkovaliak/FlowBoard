@@ -13,4 +13,6 @@ public interface ICardRepository : IBaseRepository<Card, Guid>
     Task CopyLabelsAsync(Guid sourceCardId, Guid targetCardId);
     Task CopyAssigneesAsync(Guid sourceCardId, Guid targetCardId);
     Task CopyChecklistItemsAsync(Guid sourceCardId, Guid targetCardId, Guid createdBy);
+    Task MarkReminderSentAsync(IEnumerable<Guid> cardIds);
+    Task<IEnumerable<DueCardReminderDto>> GetCardsDueTomorrowAsync();
 }

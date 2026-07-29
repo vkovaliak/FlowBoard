@@ -1,0 +1,2 @@
+ALTER TABLE Cards
+ADD DueReminderSentAt DATETIME2 NULL;

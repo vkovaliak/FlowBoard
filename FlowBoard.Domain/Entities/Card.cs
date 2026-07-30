@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using FlowBoard.Domain.Enums;
 
 namespace FlowBoard.Domain.Entities;
 
@@ -30,4 +31,9 @@ public class Card : BaseEntity<Guid>
     public Guid? UpdatedBy { get; set; }
 
     public DateTime? DueReminderSentAt { get; set; }
+
+    public string? CoverColor { get; set; }
+
+    public CardCoverMode CoverMode { get; set; } = CardCoverMode.None;
+
 }

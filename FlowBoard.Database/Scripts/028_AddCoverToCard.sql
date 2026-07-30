@@ -1,0 +1,5 @@
+ALTER TABLE [Cards]
+ADD [CoverColor] NVARCHAR(7) NULL;
+
+ALTER TABLE [Cards]
+ADD [CoverMode] INT NOT NULL DEFAULT 0;

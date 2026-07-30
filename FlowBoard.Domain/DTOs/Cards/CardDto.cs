@@ -2,6 +2,7 @@ using FlowBoard.Domain.DTOs.Attachments;
 using FlowBoard.Domain.DTOs.CardAssignee;
 using FlowBoard.Domain.DTOs.Checklists;
 using FlowBoard.Domain.DTOs.Labels;
+using FlowBoard.Domain.Enums;
 
 namespace FlowBoard.Domain.DTOs.Cards;
 
@@ -30,4 +31,8 @@ public class CardDto
     public List<LabelDto> Labels { get; set; } = [];
 
     public List<ChecklistItemDto> ChecklistItems { get; set; } = [];
+    
+    public string? CoverColor { get; set; }
+
+    public CardCoverMode CoverMode { get; set; } = CardCoverMode.None;
 }

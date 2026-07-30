@@ -140,6 +140,8 @@ public class BoardRepository : BaseRepository<Board, Guid>, IBoardRepository
                 c.StartTime,
                 c.DueDate,
                 c.IsCompleted,
+                c.CoverColor,
+                c.CoverMode,
 
                 a.Id,
                 a.FileName,
